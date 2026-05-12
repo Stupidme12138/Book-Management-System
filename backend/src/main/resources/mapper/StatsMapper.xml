@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.libraryms.mapper.StatsMapper">
+
+  <select id="countBooks" resultType="long">
+    select count(1) from book
+    <where>
+      <if test="status != null and status != ''">
+        and status = #{status}
+      </if>
+    </where>
+  </select>
+
+  <select id="sumAvailableBooks" resultType="long">
+    select ifnull(sum(available_qty), 0) from book where status = 'ENABLED'
+  </select>
+
+  <select id="countReaders" resultType="long">
+    select count(1) from reader
+    <where>
+      <if test="status != null and status != ''">
+        and status = #{status}
+      </if>
+    </where>
+  </select>
+
+  <select id="countBorrowRecords" resultType="long">
+    select count(1) from borrow_record
+    <where>
+      <if test="status != null and status != ''">
+        and status = #{status}
+      </if>
+    </where>
+  </select>
+
+  <select id="borrowDailyLast7DaysRaw" resultType="map">
+    select
+      date_format(br.borrow_time, '%Y-%m-%d') as statDate,
+      count(1) as statCount
+    from borrow_record br
+    where br.borrow_time >= date_sub(curdate(), interval 6 day)
+    group by date_format(br.borrow_time, '%Y-%m-%d')
+    order by statDate asc
+  </select>
+
+  <select id="categoryStockDistribution" resultType="com.example.libraryms.dto.stats.NameValueStat">
+    select
+      ifnull(bc.name, '未分类') as name,
+      ifnull(sum(b.total_qty), 0) as value
+    from book b
+    left join book_category bc on bc.id = b.category_id
+    group by ifnull(bc.name, '未分类')
+    having ifnull(sum(b.total_qty), 0) > 0
+    order by value desc
+  </select>
+
+</mapper>
+

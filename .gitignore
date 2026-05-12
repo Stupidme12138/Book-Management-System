@@ -1,0 +1,26 @@
+# IDE
+.idea/
+*.iml
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Java
+*.class
+*.jar
+*.war
+target/
+
+# Node
+node_modules/
+dist/
+
+# Environment / Secrets
+.env
+.env.*
+*.pem
+*.key

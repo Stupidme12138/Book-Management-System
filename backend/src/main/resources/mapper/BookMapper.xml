@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.libraryms.mapper.BookMapper">
+
+  <resultMap id="BaseMap" type="com.example.libraryms.entity.Book">
+    <id column="id" property="id"/>
+    <result column="isbn" property="isbn"/>
+    <result column="title" property="title"/>
+    <result column="cover_image" property="coverImage"/>
+    <result column="author" property="author"/>
+    <result column="description" property="description"/>
+    <result column="publisher" property="publisher"/>
+    <result column="publish_date" property="publishDate"/>
+    <result column="category_id" property="categoryId"/>
+    <result column="subject" property="subject"/>
+    <result column="shelf_location" property="shelfLocation"/>
+    <result column="total_qty" property="totalQty"/>
+    <result column="available_qty" property="availableQty"/>
+    <result column="status" property="status"/>
+    <result column="created_at" property="createdAt"/>
+    <result column="updated_at" property="updatedAt"/>
+  </resultMap>
+
+  <select id="findById" resultMap="BaseMap">
+    select * from book where id = #{id} limit 1
+  </select>
+
+  <select id="findByIsbn" resultMap="BaseMap">
+    select * from book where isbn = #{isbn} limit 1
+  </select>
+
+  <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+    insert into book (
+      isbn, title, cover_image, author, description, publisher, publish_date, category_id, subject,
+      shelf_location, total_qty, available_qty, status
+    ) values (
+      #{isbn}, #{title}, #{coverImage}, #{author}, #{description}, #{publisher}, #{publishDate}, #{categoryId}, #{subject},
+      #{shelfLocation}, #{totalQty}, #{availableQty}, #{status}
+    )
+  </insert>
+
+  <update id="update">
+    update book
+    set
+      isbn = #{isbn},
+      title = #{title},
+      cover_image = #{coverImage},
+      author = #{author},
+      description = #{description},
+      publisher = #{publisher},
+      publish_date = #{publishDate},
+      category_id = #{categoryId},
+      subject = #{subject},
+      shelf_location = #{shelfLocation},
+      total_qty = #{totalQty},
+      available_qty = #{availableQty},
+      status = #{status}
+    where id = #{id}
+  </update>
+
+  <delete id="deleteById">
+    delete from book where id = #{id}
+  </delete>
+
+  <sql id="whereSql">
+    <where>
+      <if test="status != null and status != ''">
+        and status = #{status}
+      </if>
+      <if test="categoryId != null">
+        and category_id = #{categoryId}
+      </if>
+      <if test="subject != null and subject != ''">
+        and subject = #{subject}
+      </if>
+      <if test="keyword != null and keyword != ''">
+        and (
+          title like concat('%', #{keyword}, '%')
+          or author like concat('%', #{keyword}, '%')
+          or publisher like concat('%', #{keyword}, '%')
+          or isbn like concat('%', #{keyword}, '%')
+          or shelf_location like concat('%', #{keyword}, '%')
+        )
+      </if>
+    </where>
+  </sql>
+
+  <select id="count" resultType="long">
+    select count(1) from book
+    <include refid="whereSql"/>
+  </select>
+
+  <select id="page" resultMap="BaseMap">
+    select * from book
+    <include refid="whereSql"/>
+    order by id desc
+    limit #{limit} offset #{offset}
+  </select>
+
+  <update id="decAvailable">
+    update book
+    set available_qty = available_qty - 1
+    where id = #{id} and available_qty > 0 and status = 'ENABLED'
+  </update>
+
+  <update id="incAvailable">
+    update book
+    set available_qty = available_qty + 1
+    where id = #{id} and available_qty &lt; total_qty
+  </update>
+
+</mapper>
+
